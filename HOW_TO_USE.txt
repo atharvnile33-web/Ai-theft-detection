@@ -1,0 +1,69 @@
+RETAIL THEFT DETECTION SYSTEM - version 2.3                                    Atharv
+=================================================================================
+Made by Atharv Nile
+
+START
+  Double-click run.bat. The first start installs everything (needs internet, a few minutes).
+  The browser opens by itself at http://127.0.0.1:5000
+  First time: create the owner account (user name + password). Keep this password safe.
+
+SET UP (Control panel)
+  1. Cameras   - up to 4. Choose a webcam / USB camera, or paste an IP camera link (rtsp://...) or a video file.
+                 Give every camera a name and location; they appear in every alert.
+  2. Email     - Gmail app password (16 letters). Alerts always go to atharvnile33@gmail.com;
+                 more addresses can be added. Press "Save and send test email".
+  3. Shop hours - cameras start at opening time and stop at closing time by themselves.
+                 Also: offline warning by email and a daily summary email.
+  4. Detection - alert limit, video clip length, item check, face blur.
+  5. Shop and system - shop name, how long photos/clips are kept, access from phones on the shop Wi-Fi,
+                 printable CCTV notice, storage used, and "Download backup".
+  6. Users     - add staff accounts. Staff can watch and review alerts, but cannot change settings.
+
+WHAT HAPPENS ON AN ALERT
+  - The camera tile turns red, a banner appears (also in full screen) and a sound plays if chosen.
+  - A photo is saved: only the flagged person's face is visible, everyone else is blurred.
+    A card in the corner of the photo shows the date and time it was taken, the camera, the place and
+    the threat level. It is placed in the corner that does not cover the flagged person.
+  - The photo appears under "Alert photos" on the Live monitor. Click it to open the alert viewer:
+    big photo, video clip, date and time, review buttons, download photo / clip, email again.
+    Use the arrow keys or Older / Newer to go through alerts.
+  - Delete unwanted alerts (owner account only): "Delete" in Alert history removes the alert with its
+    photo and clip (press twice to confirm). Tick several alerts and use "Delete selected", or
+    "Delete all false alarms". In the alert viewer you can also delete only the clip.
+  - "Full screen" at the top right (or the F key) shows the whole console on the full screen.
+  - A short clip (a few seconds before and after) is recorded, with the same face blur.
+  - An email with the photo shown inside it and the clip attached goes to your inbox.
+  - No internet at that moment? The email is tried again every 2 minutes (for up to a day).
+  - Open Control panel > Alert history and mark the alert "Theft" or "False alarm".
+    Reports show how many alerts were real. Download CSV exports the history for Excel.
+
+TEST HOW ACCURATE IT IS (important for the project report)
+  1. Record short clips (10-30 s each) with the same camera you will use:
+       test_clips\normal  - normal shopping, picking items, phone/wallet into pocket, browsing
+       test_clips\theft   - acted concealment (take an item and hide it)
+     Aim for at least 15 of each. Use different people, clothes, positions and light.
+  2. Double-click evaluate.bat.
+  3. Results are in the results folder: accuracy, precision, recall, F1-score, a table for every
+     alert limit and the best limit for your clips. Put that number in Control panel > Detection.
+
+RUN ALL DAY IN A SHOP
+  - install_autostart.bat: the app starts when Windows starts (remove_autostart.bat undoes it).
+  - Tick "Start all cameras when the app opens".
+  - If a camera cable or Wi-Fi drops, the app keeps trying to reconnect and warns you after 1 minute.
+  - Old photos/clips are deleted after the number of days you choose. If the disk is nearly full,
+    the oldest clips are deleted first.
+  - Forgot the password? Run reset_password.bat on the shop computer.
+  - Take a backup now and then: Control panel > Shop and system > Download backup.
+  - logs\app.log keeps a technical log; the Activity log in the Control panel shows who did what.
+
+PRIVACY AND LAW
+  - Print the CCTV notice (Control panel > Shop and system) and put it at the entrance.
+  - No face recognition is used. Faces of other customers are blurred in alerts.
+  - An alert is NOT proof of theft. Always check the clip before speaking to a customer.
+  - For a real shop in India, follow the Digital Personal Data Protection Act, 2023: tell people about
+    the cameras, keep footage only as long as needed, and let only trusted staff see it.
+
+FILES
+  app.py (web console), engine.py (cameras, clips, alerts), detector.py (pose + item check),
+  cues.py (37 movement cues), privacy.py (face blur), notify.py (email), store.py (settings,
+  database, users), evaluate.py (accuracy test). Optional trained models go in the model folder.

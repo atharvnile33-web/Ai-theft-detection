@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCTV Notice</title>
+<style>
+@page{size:A4;margin:16mm}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#1d252c;background:#fff}
+.bar{padding:12px 16px;background:#f1f2f4;border-bottom:1px solid #d6d9de;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button{background:#3d5a78;color:#fff;border:0;border-radius:3px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer}
+.bar span{font-size:13px;color:#53606c}
+.sheet{max-width:720px;margin:28px auto;padding:36px 40px;border:6px solid #1d252c}
+h1{font-size:40px;line-height:1.1;margin:0 0 6px;letter-spacing:.01em}
+h2{font-size:22px;margin:0 0 22px;font-weight:600;color:#3d4a56}
+p{margin:0 0 14px;font-size:18px}
+.small{font-size:14px;color:#3d4a56;margin-top:26px;border-top:1px solid #c8cdd2;padding-top:14px}
+@media print{.bar{display:none}.sheet{margin:0;max-width:none}}
+@media(max-width:600px){.sheet{margin:16px;padding:22px}h1{font-size:30px}}
+</style></head><body>
+<div class="bar"><button onclick="print()">Print</button><span>Print this and put it at the entrance so customers know about the cameras.</span></div>
+<div class="sheet">
+<h1>CCTV IN OPERATION</h1>
+<h2 id="store">This store</h2>
+<p>This area is monitored by CCTV cameras for the safety of customers and staff and to prevent theft.</p>
+<p>The video is checked by a computer program that looks at body movement. It does not identify people by their face.</p>
+<p>If an alert is raised, a staff member checks the video before any action is taken. Faces of other customers are blurred in alert photos.</p>
+<p>Recordings and alert photos are kept for a limited time (<span id="days">30</span> days) and then deleted.</p>
+<p class="small">For questions about the cameras or your data, please contact the store manager.</p>
+</div>
+<script>
+fetch('/api/settings').then(r=>r.json()).then(c=>{if(c.store_name)document.getElementById('store').textContent=c.store_name;
+document.getElementById('days').textContent=c.retention_days>0?c.retention_days:'a limited number of'}).catch(()=>{});
+</script></body></html>

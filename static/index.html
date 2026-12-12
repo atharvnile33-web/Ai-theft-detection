@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail Theft Detection System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#222b33;background:#f1f2f4}
+header{background:#2f3e4e;color:#fff;display:flex;align-items:center;padding:0 24px;height:52px;gap:0}
+header b{font-size:17px;font-weight:600;margin-right:6px;white-space:nowrap}
+header .sub{color:#aab5c1;font-size:13px;margin-right:32px;white-space:nowrap}
+header nav button{background:none;border:0;border-bottom:3px solid transparent;color:#c5cdd6;font:inherit;height:52px;padding:0 16px;cursor:pointer}
+header nav button.on{color:#fff;border-color:#8fb3d6}
+header .me{margin-left:auto;color:#c5cdd6;font-size:13px;display:flex;gap:12px;align-items:center;white-space:nowrap}
+header .me button{background:none;border:1px solid #6f8093;color:#dfe5eb;border-radius:3px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
+@media(max-width:760px){header{padding:0 10px;flex-wrap:wrap;height:auto}header .sub{display:none}header nav button{height:44px;padding:0 10px}header .me{margin:0 0 6px}}
+main{max-width:1240px;margin:22px auto 60px;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid #d6d9de;border-radius:4px;padding:16px 18px;margin-bottom:18px}
+.box h2{font-size:15px;font-weight:600;margin:0 0 12px}
+.box h3{font-size:14px;font-weight:600;margin:16px 0 6px}
+.notice{background:#f6eedb;border:1px solid #dcc98f;color:#5c4a17;border-radius:4px;padding:10px 14px;margin-bottom:18px;display:none}
+.notice a{color:#3d5a78;font-weight:600;cursor:pointer;text-decoration:underline}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.top h2{margin:0}
+.tiles{display:grid;gap:12px;grid-template-columns:1fr}.tiles.n2,.tiles.n3,.tiles.n4{grid-template-columns:1fr 1fr}
+@media(max-width:620px){.tiles.n2,.tiles.n3,.tiles.n4{grid-template-columns:1fr}}
+.tile .cap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;flex-wrap:wrap}
+.tile .cap b{font-weight:600}
+.tile .cap .acts{display:flex;gap:6px}
+.screen{position:relative;background:#1d2228;aspect-ratio:4/3;border-radius:3px;display:grid;place-items:center;overflow:hidden}
+.screen img{width:100%;height:100%;object-fit:contain;display:none}
+.screen:fullscreen{aspect-ratio:auto;border-radius:0;background:#000}
+.screen p{color:#9aa5b1;margin:0;padding:16px;text-align:center;font-size:13px}
+.fs{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border:1px solid #ffffff55;border-radius:3px;background:#00000066;cursor:pointer;display:grid;place-items:center}.fs:hover{background:#000000aa}
+.hud{position:absolute;left:8px;top:8px;z-index:2;display:none;gap:6px;align-items:center;background:#00000077;color:#fff;border-radius:3px;padding:3px 9px;font-size:12px;max-width:calc(100% - 60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud i{width:9px;height:9px;border-radius:50%;display:inline-block;background:#6fa053;flex:none}
+.hud i.Medium{background:#d29a3d}.hud i.High{background:#c04a4a}
+.screen:fullscreen .hud{font-size:16px;padding:6px 14px}
+.live{color:#fff;font-weight:600;letter-spacing:.04em;font-size:10px;background:#b44848;border-radius:2px;padding:0 5px}
+.screen.alarm::after{content:'';position:absolute;inset:0;border:5px solid #b44848;pointer-events:none;z-index:2}
+.banner{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:4;width:min(480px,calc(100% - 24px));background:#fff;border-left:6px solid #b44848;border-radius:3px;padding:10px 36px 10px 14px;box-shadow:0 4px 18px #0006;display:none;color:#222b33}
+.banner b{display:block;font-size:14px;margin-bottom:2px;color:#9a3a3a}
+.banner small{display:block;color:#53606c;font-size:12px}
+.banner .x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:#666}
+.screen:fullscreen .banner{width:min(640px,calc(100% - 40px));bottom:32px}.screen:fullscreen .banner b{font-size:18px}.screen:fullscreen .banner small{font-size:15px}
+.stb{font-size:12px;font-weight:600;padding:2px 10px;border-radius:12px;border:1px solid;white-space:nowrap}
+.stb.ok{color:#3f7050;border-color:#9dc1a8;background:#eef6f0}.stb.mid{color:#8a5a14;border-color:#dcc98f;background:#f9f2e0}.stb.bad{color:#fff;border-color:#a2403d;background:#b44848}.stb.off{color:#667380;border-color:#cdd1d6;background:#f1f2f4}
+.list{margin:0;padding:0;list-style:none}.list li{padding:7px 0;border-bottom:1px solid #e3e5e8;font-size:13px}.list li:last-child{border:0}.list small{display:block;color:#667380}
+canvas{width:100%;display:block}
+.bar{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+button.b{background:#3d5a78;color:#fff;border:1px solid #3d5a78;border-radius:3px;padding:8px 16px;font:inherit;cursor:pointer}
+button.b:hover{background:#34506b}button.s{background:#fff;color:#33404d;border-color:#b9bfc7}button.s:hover{background:#f1f2f4}
+button.sm{padding:3px 10px;font-size:13px}
+button.red{background:#fff;color:#9a3a3a;border-color:#d4a6a4}button.red:hover{background:#f8eeee}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #3d5a78;outline-offset:2px}
+select.mini{width:auto;padding:6px 8px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 9px;border-bottom:1px solid #e3e5e8;text-align:left;vertical-align:middle}
+th{font-weight:600;color:#4a5662;background:#f7f8f9;font-size:13px}
+.scroll{overflow-x:auto}
+.stat td:last-child{text-align:right;font-weight:600}
+label{display:block;margin:12px 0 4px;font-weight:600}
+select{width:100%;padding:8px 10px;border:1px solid #b9bfc7;border-radius:3px;font:inherit;background:#fff}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=time]{width:100%;padding:8px 10px;border:1px solid #b9bfc7;border-radius:3px;font:inherit;background:#fff}
+input[readonly]{background:#eef0f2;color:#4a5662}
+.hint{color:#667380;font-size:13px;margin:4px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end}
+.three.five{grid-template-columns:repeat(5,1fr)}
+@media(max-width:760px){.two,.three,.three.five{grid-template-columns:1fr}}
+a.lb{display:inline-block;background:#fff;color:#33404d;border:1px solid #b9bfc7;border-radius:3px;padding:8px 16px;text-decoration:none}a.lb:hover{background:#f1f2f4}
+.thumb{width:96px;border:1px solid #cdd1d6;border-radius:3px;display:block}
+/* alert photos with the capture time in the corner */
+.shot{position:relative;display:block;padding:0;border:1px solid #cdd1d6;border-radius:4px;overflow:hidden;background:#1d2228;cursor:pointer;width:100%;font:inherit}
+.shot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .25s}.shot:hover img{transform:scale(1.03)}
+.shot .when{position:absolute;left:6px;top:6px;background:#141a21d9;color:#fff;font-size:12px;border-radius:3px;padding:2px 8px;border-left:3px solid #c04a4a;white-space:nowrap}
+.shot .play{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:#000000a0;color:#fff;font-size:11px;display:grid;place-items:center}
+.shot.gone{display:grid;place-items:center;aspect-ratio:4/3;color:#9aa5b1;font-size:12px;cursor:default}
+.shot.thumb{width:120px}.shot.thumb .when{font-size:11px;padding:1px 6px;left:4px;top:4px}
+.shot.big img{aspect-ratio:auto;max-height:340px;object-fit:contain}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gcard .gtxt{padding:6px 2px 0;font-size:13px}.gcard .gtxt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gcard .gtxt small{display:block;color:#667380;margin-bottom:4px}
+.bigtime{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:12px 0 6px;padding-left:10px;border-left:4px solid #b44848}
+.bigtime .t{display:block;font-size:26px;font-weight:600;line-height:1.1;color:#222b33;font-variant-numeric:tabular-nums}.bigtime .d{display:block;color:#53606c;font-size:13px}
+.bigtime .ago{font-size:12px;color:#667380;white-space:nowrap}
+.kv td{padding:5px 0}.kv td:last-child{text-align:right}
+button.on-bad{background:#b44848;color:#fff;border-color:#b44848}button.on-ok{background:#5e8f6b;color:#fff;border-color:#5e8f6b}
+a.lb.sm,.lb.sm{padding:3px 10px;font-size:13px}
+button.sel{background:#2f3e4e;color:#fff;border-color:#2f3e4e}
+dialog#viewer{border:0;padding:0;border-radius:6px;width:min(1100px,calc(100% - 24px));max-height:calc(100vh - 32px);box-shadow:0 10px 40px #0007}
+dialog#viewer::backdrop{background:#0d1217c0}
+.vbox{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.vhead{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #e3e5e8;flex-wrap:wrap}.vhead b{font-size:15px}.vnav{margin-left:auto;display:flex;gap:6px}
+.vbody{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:18px;padding:16px;overflow:auto}
+@media(max-width:800px){.vbody{grid-template-columns:1fr}}
+.vmedia{background:#1d2228;border-radius:4px;overflow:hidden;display:grid;place-items:center;min-height:200px}.vmedia img,.vmedia video{display:block;width:100%;max-height:68vh;object-fit:contain}
+.sent,.Low{color:#3f7050}.fail,.High{color:#a2403d}.Medium{color:#9a6a1c}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap}
+.tag.ok{color:#3f7050;border-color:#9dc1a8;background:#eef6f0}.tag.no{color:#8a5a14;border-color:#dcc98f;background:#f9f2e0}.tag.bad{color:#9a3a3a;border-color:#d4a6a4;background:#f8eeee}.tag.grey{color:#667380;border-color:#cdd1d6;background:#f1f2f4}
+.steps{margin:8px 0 0;padding-left:20px;color:#4a5662;font-size:13px}
+.cb{display:flex;gap:8px;align-items:center;font-weight:400}.cb input{margin:0}
+.cam{border:1px solid #d6d9de;border-radius:4px;padding:4px 14px 12px;margin-bottom:12px;background:#fafbfb}
+.cam .hd{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.cues{max-width:260px;font-size:12px;color:#4a5662}
+.msg{margin-top:10px;font-size:13px}
+.chart-l{display:flex;justify-content:space-between;font-size:11px;color:#8a949f;margin-top:2px}
+.admin{}.is-staff .admin{display:none!important}
+.about{text-align:center;padding:26px 10px 10px;color:#53606c;border-top:1px solid #d6d9de;margin-top:8px}.about b{font-weight:600;color:#33404d}.about span{font-size:13px}
+.about p{margin:6px 0 0;font-size:15px;font-weight:600;color:#2f3e4e;letter-spacing:.02em}
+button.arm{background:#b44848!important;color:#fff!important;border-color:#b44848!important}
+.bulk{margin:10px 0 4px}
+header .me #appfs{display:inline-flex;align-items:center;gap:6px}
+body.appfs main{max-width:none;margin-top:14px;padding:0 20px}
+body.appfs .grid{grid-template-columns:minmax(0,2.6fr) minmax(300px,1fr)}
+body.appfs .screen{aspect-ratio:16/10}
+footer{position:fixed;bottom:0;left:0;right:0;background:#e6e8eb;border-top:1px solid #cfd3d8;text-align:center;padding:6px;font-size:12px;color:#8a949f}
+</style></head><body>
+<header><b>Retail Theft Detection</b><span class="sub">Surveillance console</span>
+<nav><button class="on" data-p="live">Live monitor</button><button data-p="ctl">Control panel</button></nav>
+<div class="me"><button id="appfs" title="Full screen (F11 also works)"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg> <span id="appfst">Full screen</span></button><span id="who"></span><button id="out">Sign out</button></div></header>
+<main>
+<div class="notice" id="warn"><b>Email is not set up yet.</b> Alerts are saved here, but nothing reaches your inbox until you add the Gmail app password. <a id="gowarn">Open Control panel</a></div>
+
+<section id="live" class="page on"><div class="grid">
+<div><div class="box"><div class="top"><h2>Cameras</h2><div class="bar" style="margin:0"><button class="b" id="go">Start all</button><button class="b s" id="stop">Stop all</button>
+<select class="mini" id="snd" aria-label="Alert sound"><option value="off">Sound: off</option><option value="beep">Sound: beep</option><option value="siren">Sound: siren</option></select></div></div>
+<div class="tiles" id="tiles"></div><p class="hint" id="state"></p></div>
+<div class="box"><div class="top"><h2>Alert photos</h2><span class="hint" id="galn"></span></div><div class="gal" id="gal"><p class="hint">Alert photos appear here, with the date and time they were taken.</p></div></div></div>
+
+<div><div class="box"><div class="top"><h2>Status</h2><span class="stb off" id="stb">Cameras off</span></div><table class="stat">
+<tr><td>Cameras running</td><td id="s_run">-</td></tr>
+<tr><td>People in view</td><td id="s_p">0</td></tr>
+<tr><td>Highest threat</td><td id="s_th">-</td></tr>
+<tr><td>Alerts today</td><td id="s_a">0</td></tr>
+<tr><td>Waiting for review</td><td id="s_pend">0</td></tr>
+<tr><td>Average confidence today</td><td id="s_ac">-</td></tr>
+<tr><td>Email alerts</td><td id="s_em">-</td></tr>
+<tr><td>Shop hours</td><td id="s_hr">-</td></tr></table></div>
+<div class="box"><h2>Activity (last 2 minutes)</h2><canvas id="cv" style="height:84px" aria-label="Highest threat score over time"></canvas><p class="hint">Highest threat score of all cameras. The dashed line is the alert limit.</p></div>
+<div class="box last"><h2>Latest alert</h2><div id="last"><p class="hint">No alerts yet.</p></div></div></div>
+</div></section>
+
+<section id="ctl" class="page">
+<div class="box admin"><div class="top"><h2>Cameras</h2><div class="bar" style="margin:0"><button class="b s" id="scan">Find connected cameras</button><button class="b s" id="addcam">Add camera</button></div></div>
+<p class="hint" id="cmsg">Up to 4 cameras. A new camera link or picture size applies after Stop and Start. More cameras need a faster computer.</p>
+<div id="camlist"></div>
+<div class="bar"><button class="b" data-save>Save settings</button><span class="msg" data-sm></span></div></div>
+
+<div class="two">
+<div class="box admin"><h2>Email alerts</h2>
+<p style="margin:0 0 4px">Status: <span class="tag no" id="mst">Not set up</span></p>
+<label for="rc">Alerts are sent to</label><input type="email" id="rc" readonly>
+<label for="xr">Also send to (optional)</label><input type="text" id="xr" placeholder="manager@gmail.com, owner2@gmail.com">
+<label for="sd">Sender Gmail</label><input type="email" id="sd" placeholder="Gmail account that sends the mail">
+<label for="pw">App password</label><input type="password" id="pw" autocomplete="new-password">
+<ol class="steps"><li>Google account &rarr; Security &rarr; turn on 2-Step Verification.</li><li>Search "App passwords", create one and copy the 16 letters.</li><li>Paste it above and press Save and send test email.</li></ol>
+<details style="margin-top:10px"><summary>Mail server</summary><label for="sh">SMTP host</label><input type="text" id="sh"><label for="spt">Port</label><input type="number" id="spt"></details>
+<label class="cb" style="margin-top:12px"><input type="checkbox" id="am"> Email automatically when theft is detected</label>
+<div class="bar"><button class="b" id="tm">Save and send test email</button></div><div class="msg" id="msg"></div></div>
+
+<div class="box admin"><h2>Shop hours</h2>
+<p style="margin:0 0 4px">Status: <span class="tag grey" id="hst">Off</span></p>
+<label class="cb" style="margin-top:10px"><input type="checkbox" id="sch"> Start and stop the cameras by shop hours</label>
+<div class="three" style="grid-template-columns:1fr 1fr"><div><label for="opn">Opening time</label><input type="time" id="opn"></div><div><label for="cls">Closing time</label><input type="time" id="cls"></div></div>
+<p class="hint">At opening time all cameras start by themselves, and at closing time they stop. A shop that closes after midnight works too. You can still start or stop cameras by hand in between.</p>
+<label class="cb" style="margin-top:14px"><input type="checkbox" id="aus"> Start all cameras when the app opens</label>
+<p class="hint">Together with install_autostart.bat, monitoring starts by itself when the computer is switched on.</p>
+<label class="cb" style="margin-top:14px"><input type="checkbox" id="off"> Warn me by email when a camera goes offline for more than 1 minute</label>
+<label class="cb" style="margin-top:14px"><input type="checkbox" id="sum"> Send a daily summary email</label>
+<label for="sumt">Summary time</label><input type="time" id="sumt">
+<div class="bar"><button class="b" data-save>Save settings</button><span class="msg" data-sm></span></div>
+</div>
+</div>
+
+<div class="box admin"><h2>Detection</h2><div class="two">
+<div><label for="th">Alert limit: <span id="thv"></span></label><input type="range" id="th" min="0.5" max="0.9" step="0.05" style="width:100%">
+<p class="hint">A person is marked High threat only after the score stays above this limit for several checks in a row. Higher means fewer, more certain alerts. Default 0.60. The test script (evaluate.bat) tells you the best value for your clips.</p>
+<label for="cd">Minimum gap between alerts (seconds)</label><input type="number" id="cd" min="5">
+<label class="cb" style="margin-top:14px"><input type="checkbox" id="clip"> Record a short video clip with every alert</label>
+<div class="three"><div><label for="cb4">Seconds before</label><input type="number" id="cb4" min="1" max="10"></div><div><label for="ca4">Seconds after</label><input type="number" id="ca4" min="1" max="10"></div><div></div></div>
+<p class="hint">The clip is attached to the email. Other people's faces are blurred in it too.</p></div>
+<div><label class="cb" style="margin-top:12px"><input type="checkbox" id="itm"> Item check: watch for an item that disappears from the hand</label>
+<p class="hint">Uses a second small model (downloaded once, about 6 MB) to see bottles, packets, phones and similar items in the hand. It only strengthens a movement that is already suspicious. Slower on old laptops. Applies after Stop and Start.</p>
+<label class="cb"><input type="checkbox" id="ic"> Use model.h5 as a second check (optional)</label>
+<p class="hint">Needs a trained image model named model.h5 in the model folder and the tensorflow package.</p>
+<label class="cb"><input type="checkbox" id="bl"> Blur other people's faces while someone is flagged</label>
+<p class="hint">Faces are normal at other times. When a person is flagged, everyone else is blurred on screen, in the photo, in the clip and in the email.</p></div></div>
+<div class="bar"><button class="b" data-save>Save settings</button><span class="msg" data-sm></span></div></div>
+
+<div class="box admin"><h2>Shop and system</h2><div class="two">
+<div><label for="stn">Shop name</label><input type="text" id="stn" placeholder="e.g. Shree Super Market, Sangamner">
+<p class="hint">Shown in emails, the daily summary and the printed CCTV notice.</p>
+<label for="ret">Keep photos and clips for (days)</label><input type="number" id="ret" min="0">
+<p class="hint">Older files are deleted automatically (0 = keep forever). Alert records stay in the history. If the disk gets nearly full, the oldest clips are deleted first.</p>
+<label class="cb" style="margin-top:14px"><input type="checkbox" id="lan"> Allow phones and computers on the shop Wi-Fi to open this console</label>
+<p class="hint" id="lanh">Needs a restart of the app. Everyone must sign in.</p>
+<p class="hint"><a href="/notice" target="_blank">Print the CCTV notice for the entrance</a></p></div>
+<div><h3 style="margin-top:12px">Storage</h3><table class="stat"><tr><td>Alerts in history</td><td id="g_a">-</td></tr><tr><td>Photos</td><td id="g_p">-</td></tr><tr><td>Video clips</td><td id="g_c">-</td></tr><tr><td>Free disk space</td><td id="g_f">-</td></tr></table>
+<h3>Backup</h3><p class="hint">Download the alert history with all photos and clips as one zip file. Passwords are not included. Keep it on a pen drive or in the cloud.</p>
+<div class="bar"><a class="lb" href="/api/backup">Download backup</a></div></div></div>
+<div class="bar"><button class="b" data-save>Save settings</button><span class="msg" data-sm></span></div></div>
+
+<div class="box"><div class="top"><h2>Reports (last 14 days)</h2><span class="hint" id="prec"></span></div><div class="two">
+<div><h3 style="margin-top:0">Alerts per day</h3><canvas id="rday" style="height:110px" aria-label="Alerts per day"></canvas><div class="chart-l"><span id="rd0"></span><span>today</span></div></div>
+<div><h3 style="margin-top:0">Alerts by hour of the day</h3><canvas id="rhour" style="height:110px" aria-label="Alerts by hour"></canvas><div class="chart-l"><span>00:00</span><span>12:00</span><span>23:00</span></div></div></div>
+<p class="hint" id="rcam"></p></div>
+
+<div class="box"><div class="top"><h2>Alert history</h2><div class="bar" style="margin:0"><a class="lb" id="csv" href="/api/events.csv">Download CSV</a></div></div>
+<div class="three five">
+<div><label for="f1">From</label><input type="date" id="f1"></div><div><label for="f2">To</label><input type="date" id="f2"></div>
+<div><label for="f3">Camera</label><select id="f3"><option value="">All</option></select></div>
+<div><label for="f4">Review</label><select id="f4"><option value="">All</option><option value="new">Not reviewed</option><option value="confirmed">Confirmed theft</option><option value="false_alarm">False alarm</option></select></div>
+<div><button class="b" id="fapply" style="width:100%">Show</button></div></div>
+<p class="hint">Check each alert and mark it. The share of confirmed alerts shows how well the alert limit suits your shop.</p>
+<div class="bar admin bulk"><label class="cb" style="margin:0"><input type="checkbox" id="selall"> Select all shown</label><button class="b red sm" id="delsel" disabled>Delete selected</button><button class="b s sm" id="delfa">Delete all false alarms</button><span class="msg" id="dmsg" style="margin:0"></span></div>
+<div class="scroll"><table><thead><tr><th class="admin" style="width:28px"></th><th>Photo</th><th>Camera</th><th>Time</th><th>Conf.</th><th>Pose cues</th><th>Clip</th><th>Email</th><th>Review</th></tr></thead><tbody id="ev"><tr><td colspan="9" class="hint">No alerts yet.</td></tr></tbody></table></div></div>
+
+<div class="two">
+<div class="box admin"><h2>Users</h2><div class="scroll"><table><thead><tr><th>User</th><th>Role</th><th></th></tr></thead><tbody id="ul"></tbody></table></div>
+<h3>Add a user</h3><div class="three"><div><label for="nu">User name</label><input type="text" id="nu" autocomplete="off"></div><div><label for="np">Password</label><input type="password" id="np" autocomplete="new-password"></div>
+<div><label for="nr">Role</label><select id="nr"><option value="staff">Staff</option><option value="admin">Owner (admin)</option></select></div></div>
+<p class="hint">Staff can watch the cameras and review alerts. Only owners can change settings and users.</p>
+<div class="bar"><button class="b" id="uadd">Add user</button><span class="msg" id="umsg"></span></div></div>
+<div class="box"><h2>Your account</h2><p class="hint" id="acc"></p>
+<label for="op">Current password</label><input type="password" id="op" autocomplete="current-password">
+<label for="np2">New password</label><input type="password" id="np2" autocomplete="new-password">
+<div class="bar"><button class="b" id="cpw">Change password</button><span class="msg" id="pmsg"></span></div></div></div>
+
+<div class="box admin"><h2>Activity log</h2><div class="scroll" style="max-height:320px;overflow-y:auto"><table><thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead><tbody id="al"></tbody></table></div></div>
+<div class="about"><b>Retail Theft Detection System</b><span id="ver"></span><p>Made by Atharv Nile</p></div>
+</section></main>
+<dialog id="viewer" aria-label="Alert details"><div class="vbox"><div class="vhead"><b>Alert</b><span class="hint" id="vcount"></span><span class="vnav"><button class="b s sm" id="vprev">&lsaquo; Older</button><button class="b s sm" id="vnext">Newer &rsaquo;</button><button class="b s sm" id="vclose" aria-label="Close">Close &times;</button></span></div>
+<div class="vbody"><div><div class="vmedia" id="vmedia"></div><div class="bar" id="vtabs"></div></div><div id="vinfo"></div></div></div></dialog>
+<footer>Atharv</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+async function j(u,o){const r=await fetch(u,o);if(r.status===401){location.href='/login';throw new Error('login')}return r.json()}
+const post=(u,b)=>j(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function tab(p){$$('header nav button,.page').forEach(x=>x.classList.remove('on'));$('header nav button[data-p='+p+']').classList.add('on');$('#'+p).classList.add('on');if(p==='ctl'){events();report();storage();if(role==='admin'){users();auditLog()}}}
+$$('header nav button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
+$('#gowarn').onclick=()=>tab('ctl');
+$('#out').onclick=async()=>{await post('/api/logout');location.href='/login'};
+let role='staff',cfg=null,camsDraft=[],tileKey='',seen=null,hist=[],thrNow=.6,ac=null,latest=null;const live={},banT={};
+let sndMode='off';try{sndMode=localStorage.getItem('snd')||'off'}catch(e){}
+$('#snd').value=sndMode;$('#snd').onchange=()=>{sndMode=$('#snd').value;try{localStorage.setItem('snd',sndMode)}catch(e){}if(sndMode!=='off')play(sndMode)};
+function play(kind){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,n=kind==='siren'?6:3;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=kind==='siren'?(i%2?600:900):880;g.gain.setValueAtTime(.0001,t+i*.25);g.gain.exponentialRampToValueAtTime(.25,t+i*.25+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.25+.22);o.connect(g);g.connect(ac.destination);o.start(t+i*.25);o.stop(t+i*.25+.24)}}catch(e){}}
+const FS='<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg>';
+
+/* ---------- live tiles ---------- */
+function buildTiles(cams){const t=$('#tiles');t.className='tiles n'+Math.min(4,cams.length);
+t.innerHTML=cams.map(c=>'<div class="tile" data-id="'+c.id+'"><div class="screen" id="scr'+c.id+'"><div class="hud" id="hud'+c.id+'"><span class="live">LIVE</span><i id="hd'+c.id+'"></i><span id="ht'+c.id+'"></span></div>'+
+'<button class="fs" data-fs="'+c.id+'" title="Full screen" aria-label="Full screen">'+FS+'</button><img id="vid'+c.id+'" alt="Live video of '+esc(c.label)+'"><p id="idle'+c.id+'">Camera off.</p>'+
+'<div class="banner" id="ban'+c.id+'" role="alert"><button class="x" data-bx="'+c.id+'" aria-label="Dismiss">&times;</button><b>Theft alert</b><small id="b1_'+c.id+'"></small><small id="b2_'+c.id+'"></small><small id="b3_'+c.id+'"></small></div></div>'+
+'<div class="cap"><span><b>'+esc(c.label)+'</b></span><span class="acts"><span class="stb off" id="stb'+c.id+'">Off</span><button class="b s sm" data-tog="'+c.id+'">Start</button><button class="b s sm" data-snap="'+c.id+'">Snapshot</button></span></div></div>').join('');
+$$('[data-fs]').forEach(b=>b.onclick=()=>{const s=$('#scr'+b.dataset.fs);document.fullscreenElement?document.exitFullscreen():s.requestFullscreen()});
+$$('[data-bx]').forEach(b=>b.onclick=()=>{$('#ban'+b.dataset.bx).style.display='none'});
+$$('[data-snap]').forEach(b=>b.onclick=()=>{if(!live[b.dataset.snap]){$('#state').textContent='Start this camera first to take a snapshot.';return}location.href='/api/snapshot/'+b.dataset.snap});
+$$('[data-tog]').forEach(b=>b.onclick=async()=>{const id=b.dataset.tog;await post((b.textContent==='Stop'?'/api/stop/':'/api/start/')+id);poll()});
+for(const k in live)delete live[k]}
+function showVid(id,on){const v=$('#vid'+id);if(!v)return;if(on&&!live[id]){v.src='/video/'+id+'?'+Date.now();v.style.display='block';$('#idle'+id).style.display='none'}
+if(!on&&live[id]){v.removeAttribute('src');v.style.display='none';$('#idle'+id).style.display='block'}live[id]=on;$('#hud'+id).style.display=on?'flex':'none'}
+function badge(el,on,th){el.className='stb '+(!on?'off':th==='High'?'bad':th==='Medium'?'mid':'ok');el.textContent=!on?'Off':th==='High'?'Shoplifting detected':th==='Medium'?'Watching closely':'Safe'}
+function mailText(m){return m==='Sent'?'sent':m==='Sending...'?'sending...':m==='Not sent'?'off':m&&m.startsWith('Waiting')?'waiting for clip...':m&&m.startsWith('Failed')?'failed':(m||'-')}
+function banner(l){if(sndMode!=='off')play(sndMode);const id=$('#ban'+l.cam_id)?l.cam_id:($('.tile')||{dataset:{}}).dataset.id;if(!id)return;
+$('#b1_'+id).textContent=l.cam||'Camera';const bd=pt(l.ts);$('#b2_'+id).textContent='Photo taken '+fT(bd)+' · '+fD(bd)+'  ·  High threat '+Math.round(l.conf*100)+'%';$('#b3_'+id).textContent='Email '+mailText(l.mail);
+$('#ban'+id).style.display='block';clearTimeout(banT[id]);banT[id]=setTimeout(()=>{$('#ban'+id).style.display='none'},12000)}
+function fmtT(s){s=Math.max(0,s|0);const p=x=>String(x).padStart(2,'0');return p(s/3600|0)+':'+p((s%3600)/60|0)+':'+p(s%60)}
+function lineChart(){const c=$('#cv'),r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);g.clearRect(0,0,w,h);g.strokeStyle='#dfe2e6';g.lineWidth=1;g.beginPath();g.moveTo(0,h-.5);g.lineTo(w,h-.5);g.stroke();
+g.setLineDash([4,3]);g.strokeStyle='#b44848';const ty=h-4-thrNow*(h-8);g.beginPath();g.moveTo(0,ty);g.lineTo(w,ty);g.stroke();g.setLineDash([]);
+if(hist.length>1){g.strokeStyle='#3d5a78';g.lineWidth=2;g.beginPath();hist.forEach((v,i)=>{const x=i/119*w,y=h-4-Math.min(1,v)*(h-8);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
+function bars(id,vals,hi){const c=$(id),r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);g.clearRect(0,0,w,h);
+const m=Math.max(1,...vals),bw=w/vals.length;g.fillStyle='#8a949f';g.font='11px Segoe UI,Arial';g.fillText('max '+m,2,10);
+vals.forEach((v,i)=>{const bh=v/m*(h-16);g.fillStyle=i===hi?'#3d5a78':'#9fb3c8';g.fillRect(i*bw+1,h-bh,Math.max(1,bw-2),bh)});g.fillStyle='#dfe2e6';g.fillRect(0,h-1,w,1)}
+
+$('#go').onclick=async()=>{await post('/api/start');$('#state').textContent='Starting cameras...';poll()};
+$('#stop').onclick=async()=>{await post('/api/stop');poll()};
+async function poll(){let s;try{s=await j('/api/status')}catch(e){if(e.message!=='login')$('#state').textContent='Cannot reach the app. Is it still running?';return}
+role=s.role;if(s.now){const sn=pt(s.now);if(sn)skew=sn-Date.now()}document.body.classList.toggle('is-staff',role!=='admin');$('#who').textContent=s.user+(role==='admin'?' (owner)':' (staff)');$('#acc').textContent='Signed in as '+s.user+'.';
+thrNow=Number(s.threshold);
+const key=s.cameras.map(c=>c.id+':'+c.label).join('|');if(key!==tileKey){tileKey=key;buildTiles(s.cameras);fillCamFilter(s.cameras)}
+let people=0,best='-',running=0,score=0,msgs=[];const O={'-':-1,Low:0,Medium:1,High:2};
+s.cameras.forEach(c=>{const on=c.running&&c.live&&c.msg==='Monitoring';showVid(c.id,on);if(c.running)running++;
+badge($('#stb'+c.id),on,c.threat);const b=$('[data-tog="'+c.id+'"]');if(b)b.textContent=c.running?'Stop':'Start';
+$('#scr'+c.id).classList.toggle('alarm',on&&c.threat==='High');
+$('#hd'+c.id).className=c.threat==='-'?'':c.threat;$('#ht'+c.id).textContent=(c.name||'Camera')+' · '+c.people+(c.people===1?' person':' people')+' · '+(c.threat==='-'?'no threat':c.threat)+' · '+c.fps+' fps';
+$('#idle'+c.id).textContent=c.running?c.msg:(c.msg.startsWith('Error')?c.msg:'Camera off. Press Start.');
+if(on){people+=c.people;if(O[c.threat]>O[best])best=c.threat;score=Math.max(score,c.score||0)}
+if(c.running&&c.msg!=='Monitoring')msgs.push((c.name||'Camera')+': '+c.msg);else if(!c.running&&c.msg.startsWith('Error'))msgs.push((c.name||'Camera')+': '+c.msg)});
+$('#state').textContent=msgs.join('  ·  ');
+$('#s_run').textContent=running+' of '+s.cameras.length;$('#s_p').textContent=people;$('#s_th').innerHTML=best==='-'?'-':'<span class="'+best+'">'+best+'</span>';
+$('#s_a').textContent=s.alerts;$('#s_pend').textContent=s.pending;$('#s_ac').textContent=s.alerts&&s.avg_conf?Math.round(s.avg_conf*100)+'%':'-';
+$('#s_em').innerHTML=s.mail_ready?'<span class="sent">Ready</span>':'<span class="fail">Not set up</span>';$('#s_hr').innerHTML=s.schedule?esc(s.schedule.replace('Shop hours ','')):'<span class="hint">Off</span>';$('#ver').textContent=' · version '+s.version;
+$('#hst').className='tag '+(s.schedule?'ok':'grey');$('#hst').textContent=s.schedule?s.schedule.replace('Shop hours ',''):'Off';
+badge($('#stb'),running>0,best);if(!running)$('#stb').textContent='Cameras off';
+$('#warn').style.display=s.mail_ready?'none':'block';
+$('#mst').className='tag '+(s.mail_ready?'ok':'no');$('#mst').textContent=s.mail_ready?'Ready':'Not set up';
+if(running){hist.push(score);if(hist.length>120)hist.shift()}else hist=[];lineChart();
+camInfo(s.cameras);
+const l=s.last;if(seen===null)seen=l?l.id:0;else if(l&&l.id>seen){seen=l.id;banner(l);events()}}
+
+/* ---------- alerts ---------- */
+const REV={new:['grey','Not reviewed'],confirmed:['bad','Confirmed theft'],false_alarm:['ok','False alarm']};
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function pt(ts){const m=/^(\d\d)-(\d\d)-(\d{4}) (\d\d):(\d\d):(\d\d)$/.exec(ts||'');return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5],+m[6]):null}
+const p2=x=>String(x).padStart(2,'0');
+function fT(d,sec){if(!d)return '-';const h=d.getHours()%12||12;return h+':'+p2(d.getMinutes())+(sec===false?'':':'+p2(d.getSeconds()))+' '+(d.getHours()<12?'AM':'PM')}
+function fD(d){return d?DAYS[d.getDay()]+', '+p2(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear():'-'}
+let skew=0;function ago(d){if(!d)return '';const s=Math.max(0,(Date.now()+skew-d)/1000);if(s<45)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';const n=Math.round(s/86400);return n===1?'yesterday':n+' days ago'}
+function revBtns(r){return '<div class="bar" style="margin-top:8px;gap:6px"><button class="b s sm'+(r.status==='confirmed'?' on-bad':'')+'" onclick="review('+r.id+',\'confirmed\')">Theft</button><button class="b s sm'+(r.status==='false_alarm'?' on-ok':'')+'" onclick="review('+r.id+',\'false_alarm\')">False alarm</button>'+(r.status!=='new'?'<button class="b s sm" onclick="review('+r.id+',\'new\')">Undo</button>':'')+'</div>'}
+function revTag(r){const t=REV[r.status]||REV.new;return '<span class="tag '+t[0]+'">'+t[1]+'</span>'}
+function revCell(r){return revTag(r)+(r.reviewer?'<br><small class="hint">'+esc(r.reviewer)+', '+esc(r.review_ts)+'</small>':'')+revBtns(r)}
+async function review(id,st){await post('/api/review/'+id,{status:st});await events();report();poll();if(vw.id===id)openViewer(id)}
+async function resend(id){await post('/api/resend/'+id);setTimeout(async()=>{await events();if(vw.id===id)openViewer(id)},800)}
+const stCell=m=>{m=String(m||'-');const f=m.startsWith('Failed');return '<span class="'+(m==='Sent'?'sent':f?'fail':'')+'"'+(f?' title="'+esc(m)+'"':'')+'>'+esc(f?'Failed (point here to see why)':m)+'</span>'};
+/* photo with the time of capture in the corner */
+function shot(r,cls){const d=pt(r.ts);if(!r.image)return '<div class="shot '+cls+' gone"><span>Photo deleted</span></div>';
+return '<button class="shot '+cls+'" onclick="openViewer('+r.id+')" aria-label="Open alert from '+esc(fD(d)+' '+fT(d))+'"><img src="/captures/'+esc(r.image)+'" alt="" loading="lazy"><span class="when"><b>'+fT(d,cls!=='thumb')+'</b>'+(cls==='thumb'?'':' · '+p2(d.getDate())+' '+MON[d.getMonth()])+'</span>'+(r.clip?'<span class="play" aria-hidden="true">&#9654;</span>':'')+'</button>'}
+function query(){const p=new URLSearchParams();if($('#f1').value)p.set('from',$('#f1').value);if($('#f2').value)p.set('to',$('#f2').value);if($('#f3').value)p.set('cam',$('#f3').value);if($('#f4').value)p.set('status',$('#f4').value);return p}
+function fillCamFilter(cams){const v=$('#f3').value;$('#f3').innerHTML='<option value="">All</option>'+cams.map(c=>'<option value="'+c.id+'">'+esc(c.label)+'</option>').join('');$('#f3').value=v}
+$('#fapply').onclick=()=>events();
+const evc={};let histList=[],galList=[];
+async function events(){let e,top;try{const q=query();q.set('limit','200');[e,top]=await Promise.all([j('/api/events?'+q),j('/api/events?limit=8')])}catch(x){return}
+e.concat(top).forEach(r=>evc[r.id]=r);histList=e.map(r=>r.id);galList=top.map(r=>r.id);
+const qs=query().toString();$('#csv').href='/api/events.csv'+(qs?'?'+qs:'');
+$('#ev').innerHTML=e.length?e.map(r=>{const d=pt(r.ts);return '<tr data-id="'+r.id+'"><td class="admin"><input type="checkbox" class="sel" value="'+r.id+'" aria-label="Select this alert"'+(picked.has(r.id)?' checked':'')+'></td><td>'+shot(r,'thumb')+'</td><td>'+esc(r.cam)+'</td><td style="white-space:nowrap"><b>'+fT(d)+'</b><br><small class="hint">'+fD(d)+'</small></td><td>'+Math.round(r.conf*100)+'%</td><td class="cues" title="'+esc(r.cues)+'">'+esc(r.cues.length>120?r.cues.slice(0,118)+'…':r.cues)+'</td>'+
+'<td>'+(r.clip?'<a href="#" onclick="openViewer('+r.id+',true);return false">Play</a> · <a href="/clips/'+esc(r.clip)+'?dl=1">Save</a>':'<span class="hint">-</span>')+'</td>'+
+'<td>'+stCell(r.mail)+(String(r.mail).startsWith('Waiting')||r.mail==='Sending...'?'':'<br><a href="#" onclick="resend('+r.id+');return false">Send again</a>')+'</td><td>'+revCell(r)+'<div class="admin" style="margin-top:6px"><button class="b red sm" data-del="'+r.id+'">Delete</button></div></td></tr>'}).join(''):'<tr><td colspan="9" class="hint">No alerts for this filter.</td></tr>';
+for(const id of [...picked])if(!histList.includes(id))picked.delete(id);selUI();
+latest=top[0]||null;
+$('#gal').innerHTML=top.length?top.map(r=>{const d=pt(r.ts);return '<div class="gcard">'+shot(r,'gimg')+'<div class="gtxt"><b>'+esc(r.cam||'Camera')+'</b><small>'+fD(d)+' · '+ago(d)+'</small>'+revTag(r)+'</div></div>'}).join(''):'<p class="hint">Alert photos appear here, with the date and time they were taken.</p>';
+$('#galn').textContent=top.length?'Latest '+top.length:'';
+if(!latest){$('#last').innerHTML='<p class="hint">No alerts yet.</p>';return}
+const L=latest,d=pt(L.ts),cur=$('#last').dataset.k,k=L.id+'|'+L.clip+'|'+L.status+'|'+L.mail+'|'+ago(d);if(cur===k)return;$('#last').dataset.k=k;
+$('#last').innerHTML=shot(L,'big')+
+'<div class="bigtime"><div><span class="t">'+fT(d)+'</span><span class="d">'+fD(d)+'</span></div><span class="ago">'+ago(d)+'</span></div>'+
+'<table class="stat kv"><tr><td>Camera</td><td>'+esc(L.cam)+'</td></tr><tr><td>Threat</td><td><span class="High">High · '+Math.round(L.conf*100)+'%</span></td></tr><tr><td>Email</td><td>'+stCell(L.mail)+'</td></tr><tr><td>Review</td><td>'+revTag(L)+'</td></tr></table>'+
+revBtns(L)+'<div class="bar" style="margin-top:6px"><button class="b sm" onclick="openViewer('+L.id+')">Open alert</button>'+(L.image?'<a class="lb sm" href="/captures/'+esc(L.image)+'" download>Download photo</a>':'')+'</div>'}
+
+
+/* ---------- delete ---------- */
+const picked=new Set();
+function selUI(){$('#delsel').disabled=!picked.size;$('#delsel').textContent=picked.size?'Delete selected ('+picked.size+')':'Delete selected';
+const boxes=$$('#ev .sel');$('#selall').checked=boxes.length>0&&boxes.every(b=>b.checked)}
+async function delAlerts(body,label){const r=await post('/api/events/delete',body);$('#dmsg').className='msg '+(r.ok?'sent':'fail');
+$('#dmsg').textContent=r.ok?(r.count?label.replace('#',r.count)+' deleted.':'Nothing to delete.'):(r.msg||'Could not delete.');
+setTimeout(()=>{$('#dmsg').textContent=''},5000);(body.ids||[]).forEach(i=>picked.delete(i));await events();report();storage();poll();return r}
+/* two-step button: first press asks, second press within 4 s does it */
+function armed(btn,ask){if(btn.dataset.armed){return true}btn.dataset.armed='1';const old=btn.textContent;btn.textContent=ask;btn.classList.add('arm');
+setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=old;btn.classList.remove('arm')}},4000);return false}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-del],[data-delclip]');if(!b)return;
+if(b.dataset.del){if(!armed(b,'Press again to delete'))return;const id=+b.dataset.del;if($('#viewer').open&&vw.id===id){const i=vw.list.indexOf(id);const nx=vw.list[i+1]??vw.list[i-1];await delAlerts({ids:[id]},'Alert');if(nx!=null&&evc[nx]&&histList.concat(galList).includes(nx))openViewer(nx);else $('#viewer').close()}else delAlerts({ids:[id]},'Alert')}
+else{if(!armed(b,'Press again to delete the clip'))return;const id=+b.dataset.delclip;await delAlerts({ids:[id],what:'clip'},'Clip');if($('#viewer').open&&vw.id===id)openViewer(id)}});
+$('#ev').addEventListener('change',e=>{if(!e.target.classList.contains('sel'))return;const id=+e.target.value;e.target.checked?picked.add(id):picked.delete(id);selUI()});
+$('#selall').onchange=()=>{$$('#ev .sel').forEach(b=>{b.checked=$('#selall').checked;const id=+b.value;b.checked?picked.add(id):picked.delete(id)});selUI()};
+$('#delsel').onclick=async()=>{if(!picked.size||!armed($('#delsel'),'Press again to delete '+picked.size))return;delete $('#delsel').dataset.armed;$('#delsel').classList.remove('arm');await delAlerts({ids:[...picked]},'# alert(s)')};
+$('#delfa').onclick=async()=>{if(!armed($('#delfa'),'Press again: delete every false alarm'))return;delete $('#delfa').dataset.armed;$('#delfa').classList.remove('arm');$('#delfa').textContent='Delete all false alarms';await delAlerts({false_alarms:true},'# false alarm(s)')};
+
+/* ---------- whole app full screen ---------- */
+$('#appfs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{const app=document.fullscreenElement===document.documentElement;document.body.classList.toggle('appfs',app);$('#appfst').textContent=app?'Exit full screen':'Full screen';lineChart()});
+document.addEventListener('keydown',e=>{if(e.key==='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('#viewer').open)$('#appfs').click()});
+
+/* ---------- alert viewer ---------- */
+const vw={id:null,list:[]};
+function openViewer(id,clip){const r=evc[id];if(!r)return;vw.id=id;vw.list=histList.includes(id)&&$('#ctl').classList.contains('on')?histList:(galList.includes(id)?galList:histList);
+const d=pt(r.ts),i=vw.list.indexOf(id);
+$('#vmedia').innerHTML=(clip&&r.clip)?'<video controls autoplay muted playsinline src="/clips/'+esc(r.clip)+'"></video>':(r.image?'<img src="/captures/'+esc(r.image)+'" alt="Alert photo">':'<p class="hint">The photo was deleted.</p>');
+$('#vtabs').innerHTML=r.clip&&r.image?'<button class="b s sm'+(clip?'':' sel')+'" onclick="openViewer('+id+',false)">Photo</button><button class="b s sm'+(clip?' sel':'')+'" onclick="openViewer('+id+',true)">Video clip</button>':'';
+$('#vinfo').innerHTML='<span class="tag bad">Theft alert</span><div class="bigtime" style="margin-top:10px"><div><span class="t">'+fT(d)+'</span><span class="d">'+fD(d)+'</span></div><span class="ago">'+ago(d)+'</span></div>'+
+'<table class="stat kv"><tr><td>Camera</td><td>'+esc(r.cam)+'</td></tr><tr><td>Threat</td><td><span class="High">High · '+Math.round(r.conf*100)+'%</span></td></tr><tr><td>Frame</td><td>'+r.frame+'</td></tr><tr><td>Email</td><td>'+stCell(r.mail)+'</td></tr><tr><td>Review</td><td>'+revTag(r)+(r.reviewer?'<br><small class="hint">'+esc(r.reviewer)+', '+esc(r.review_ts)+'</small>':'')+'</td></tr></table>'+
+'<p class="hint" style="margin-top:10px"><b>Movement cues:</b> '+esc(r.cues||'-')+'</p>'+revBtns(r)+
+'<div class="bar">'+(r.image?'<a class="lb sm" href="/captures/'+esc(r.image)+'" download>Download photo</a>':'')+(r.clip?'<a class="lb sm" href="/clips/'+esc(r.clip)+'?dl=1">Download clip</a>':'')+'<button class="b s sm" onclick="resend('+r.id+')">Email again</button></div>'+
+'<div class="bar admin">'+(r.clip?'<button class="b red sm" data-delclip="'+r.id+'">Delete clip only</button>':'')+'<button class="b red sm" data-del="'+r.id+'">Delete alert</button></div>'+
+'<p class="hint" style="margin-top:12px">Check the clip before speaking to a customer. A movement pattern is not proof of theft.</p>';
+$('#vprev').disabled=i<0||i>=vw.list.length-1;$('#vnext').disabled=i<=0;$('#vcount').textContent=i>=0?(i+1)+' of '+vw.list.length:'';
+const v=$('#viewer');if(!v.open)v.showModal()}
+function stepViewer(k){const i=vw.list.indexOf(vw.id)+k;if(i>=0&&i<vw.list.length)openViewer(vw.list[i])}
+$('#vclose').onclick=()=>$('#viewer').close();$('#vprev').onclick=()=>stepViewer(1);$('#vnext').onclick=()=>stepViewer(-1);
+$('#viewer').addEventListener('close',()=>{vw.id=null;$('#vmedia').innerHTML=''});
+$('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer')$('#viewer').close()});
+document.addEventListener('keydown',e=>{if(!$('#viewer').open)return;if(e.key==='ArrowLeft')stepViewer(1);if(e.key==='ArrowRight')stepViewer(-1)});
+
+async function report(){let r;try{r=await j('/api/report')}catch(e){return}
+bars('#rday',r.days.map(d=>d[1]),r.days.length-1);bars('#rhour',r.hours,new Date().getHours());
+$('#rd0').textContent=r.days.length?r.days[0][0].split('-').reverse().join('-'):'';
+const s=r.status;$('#prec').textContent=r.precision==null?'No alerts reviewed yet':'Of '+(s.confirmed+s.false_alarm)+' reviewed alert'+((s.confirmed+s.false_alarm)===1?'':'s')+', '+Math.round(r.precision*100)+'% were real theft';
+$('#rcam').textContent=r.total?'By camera: '+r.cams.map(c=>c[0]+' '+c[1]).join(' · ')+' · Not reviewed: '+s.new:'No alerts in the last 14 days.'}
+
+/* ---------- settings ---------- */
+const SIZES=[['auto','Automatic'],['640x480','640 x 480'],['1280x720','1280 x 720 (HD)'],['1920x1080','1920 x 1080 (Full HD)']];
+let scanned=[];
+function srcOptions(v){const opts=[['0','Laptop webcam (0)'],['1','USB camera (1)'],['2','USB camera (2)']];scanned.forEach(k=>{if(!opts.some(o=>o[0]===String(k.index)))opts.push([String(k.index),'Camera '+k.index]);const o=opts.find(o=>o[0]===String(k.index));o[1]=(k.index===0?'Laptop webcam':'Camera '+k.index)+' ('+k.index+') - '+k.res});
+const isNum=/^\d+$/.test(v);if(isNum&&!opts.some(o=>o[0]===v))opts.push([v,'Camera '+v]);
+return opts.map(o=>'<option value="'+o[0]+'"'+(isNum&&o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'<option value="custom"'+(isNum?'':' selected')+'>IP camera link or video file</option>'}
+function renderCams(){$('#camlist').innerHTML=camsDraft.map((c,i)=>{const isNum=/^\d+$/.test(c.source);return '<div class="cam" data-i="'+i+'"><div class="hd"><b>Camera '+(i+1)+'</b><span><label class="cb" style="display:inline-flex;margin:0 12px 0 0"><input type="checkbox" data-k="enabled"'+(c.enabled!==false?' checked':'')+'> Use with Start all</label>'+(camsDraft.length>1?'<button class="b red sm" data-rm="'+i+'">Remove</button>':'')+'</span></div>'+
+'<div class="three"><div><label>Name</label><input type="text" data-k="name" value="'+esc(c.name)+'" placeholder="Camera '+(i+1)+'"></div><div><label>Location</label><input type="text" data-k="location" value="'+esc(c.location)+'" placeholder="e.g. Aisle 3, ground floor"></div>'+
+'<div><label>Picture size</label><select data-k="res">'+SIZES.map(s=>'<option value="'+s[0]+'"'+(c.res===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div></div>'+
+'<div class="two" style="gap:12px"><div><label>Video source</label><select data-k="sel">'+srcOptions(String(c.source))+'</select></div><div style="display:'+(isNum?'none':'block')+'" data-cw><label>Camera link or file path</label><input type="text" data-k="link" value="'+(isNum?'':esc(c.source))+'" placeholder="rtsp://user:pass@192.168.1.10:554/stream  or  C:\\videos\\shop.mp4"></div></div>'+
+'<table class="stat" style="margin-top:10px"><tr><td>State</td><td data-info="msg">-</td></tr><tr><td>Source in use / picture / speed</td><td data-info="src">-</td></tr><tr><td>Item check / model.h5</td><td data-info="chk">-</td></tr></table></div>'}).join('');
+$$('#camlist [data-rm]').forEach(b=>b.onclick=()=>{readCams();camsDraft.splice(+b.dataset.rm,1);renderCams()});
+$$('#camlist [data-k=sel]').forEach(s=>s.onchange=()=>{s.closest('.cam').querySelector('[data-cw]').style.display=s.value==='custom'?'block':'none'})}
+function readCams(){$$('#camlist .cam').forEach(el=>{const c=camsDraft[+el.dataset.i],g=k=>el.querySelector('[data-k='+k+']');c.name=g('name').value;c.location=g('location').value;c.res=g('res').value;c.enabled=g('enabled').checked;c.source=g('sel').value==='custom'?g('link').value.trim():g('sel').value})}
+function camInfo(cams){$$('#camlist .cam').forEach(el=>{const c=camsDraft[+el.dataset.i];const s=c&&cams.find(x=>x.id===c.id);if(!s)return;
+el.querySelector('[data-info=msg]').textContent=s.running?s.msg+(s.uptime?' · running '+fmtT(s.uptime):''):(s.msg==='Stopped'?'Off':s.msg);
+el.querySelector('[data-info=src]').textContent=s.running?s.src+' · '+s.res+' · '+(s.cam_fps==='-'?'-':s.cam_fps+' fps camera')+' · '+s.fps+' fps processed':'-';
+el.querySelector('[data-info=chk]').textContent=(s.item_check||'off')+' / '+(s.img_check||'off')})}
+$('#addcam').onclick=()=>{readCams();if(camsDraft.length>=4){$('#cmsg').textContent='The maximum is 4 cameras.';return}const id=Math.max(0,...camsDraft.map(c=>c.id||0))+1;camsDraft.push({id,name:'Camera '+id,location:'',source:String(Math.min(id-1,9)),res:'auto',enabled:true});renderCams()};
+$('#scan').onclick=async()=>{$('#cmsg').textContent='Looking for cameras...';$('#scan').disabled=true;try{const r=await j('/api/cameras-scan');scanned=r.cams;readCams();renderCams();$('#cmsg').textContent=r.msg||('Found '+r.cams.length+' camera'+(r.cams.length===1?'':'s')+'. Choose them in the Video source lists.')}catch(e){$('#cmsg').textContent='Scan failed.'}$('#scan').disabled=false};
+async function load(){cfg=await j('/api/settings');camsDraft=JSON.parse(JSON.stringify(cfg.cameras));renderCams();
+$('#rc').value=cfg.recipient;$('#xr').value=cfg.extra_recipients||'';$('#sd').value=cfg.sender;$('#pw').value='';$('#pw').placeholder=cfg.has_app_password?'saved - leave blank to keep':'16-letter app password';
+$('#sh').value=cfg.smtp_host;$('#spt').value=cfg.smtp_port;$('#am').checked=cfg.auto_mail!==false;
+$('#sch').checked=!!cfg.schedule_on;$('#opn').value=cfg.open_time||'09:00';$('#cls').value=cfg.close_time||'22:00';
+$('#th').value=cfg.threshold;$('#thv').textContent=Number(cfg.threshold).toFixed(2);$('#cd').value=cfg.cooldown;$('#clip').checked=cfg.clip_on!==false;$('#cb4').value=cfg.clip_before;$('#ca4').value=cfg.clip_after;
+$('#itm').checked=!!cfg.item_check;$('#ic').checked=!!cfg.image_check;$('#bl').checked=cfg.blur_faces!==false;
+$('#stn').value=cfg.store_name||'';$('#sum').checked=!!cfg.summary_on;$('#sumt').value=cfg.summary_time||'21:00';$('#off').checked=cfg.offline_alert!==false;$('#ret').value=cfg.retention_days;$('#aus').checked=!!cfg.autostart;$('#lan').checked=!!cfg.lan_access;thrNow=Number(cfg.threshold);
+try{const n=await j('/api/network');$('#lanh').innerHTML=n.active?'Open on other devices: <b>'+esc(n.lan_url)+'</b> (same Wi-Fi). Everyone must sign in.':'Needs a restart of the app. After that other devices can open <b>'+esc(n.lan_url)+'</b>. Everyone must sign in.'}catch(e){}}
+$('#th').oninput=e=>{thrNow=Number(e.target.value);$('#thv').textContent=thrNow.toFixed(2)};
+async function save(){readCams();const r=await post('/api/settings',{cameras:camsDraft,extra_recipients:$('#xr').value,sender:$('#sd').value,app_password:$('#pw').value,smtp_host:$('#sh').value,smtp_port:$('#spt').value,auto_mail:$('#am').checked,
+schedule_on:$('#sch').checked,open_time:$('#opn').value,close_time:$('#cls').value,threshold:$('#th').value,cooldown:$('#cd').value,clip_on:$('#clip').checked,clip_before:$('#cb4').value,clip_after:$('#ca4').value,
+item_check:$('#itm').checked,image_check:$('#ic').checked,blur_faces:$('#bl').checked,store_name:$('#stn').value,summary_on:$('#sum').checked,summary_time:$('#sumt').value,offline_alert:$('#off').checked,retention_days:$('#ret').value,autostart:$('#aus').checked,lan_access:$('#lan').checked});
+await load();return r}
+$$('[data-save]').forEach(b=>b.onclick=async()=>{const m=b.parentNode.querySelector('[data-sm]');m.textContent='Saving...';const r=await save();m.className='msg '+(r.ok?'sent':'fail');m.textContent=r.ok?'Saved. A new camera link, size or model applies after Stop and Start.':(r.msg||'Could not save.');poll()});
+$('#tm').onclick=async()=>{$('#msg').textContent='Sending...';$('#msg').className='msg';$('#tm').disabled=true;await save();const r=await post('/api/test-mail');$('#msg').textContent=r.msg;$('#msg').className='msg '+(r.ok?'sent':'fail');$('#tm').disabled=false;poll()};
+/* ---------- storage ---------- */
+async function storage(){let g;try{g=await j('/api/storage')}catch(e){return}$('#g_a').textContent=g.alerts;$('#g_p').textContent=g.photos+' ('+g.photo_mb+' MB)';$('#g_c').textContent=g.clips+' ('+g.clip_mb+' MB)';
+$('#g_f').innerHTML=g.free_gb<2?'<span class="fail">'+g.free_gb+' GB of '+g.total_gb+' GB</span>':g.free_gb+' GB of '+g.total_gb+' GB'}
+
+/* ---------- users, password, activity ---------- */
+async function users(){const u=await j('/api/users');$('#ul').innerHTML=u.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+(x.role==='admin'?'Owner':'Staff')+'</td><td style="text-align:right">'+(x.name===($('#who').textContent.split(' (')[0])?'<span class="hint">you</span>':'<button class="b red sm" data-du="'+esc(x.name)+'">Remove</button>')+'</td></tr>').join('');
+$$('[data-du]').forEach(b=>b.onclick=async()=>{const r=await j('/api/users/'+encodeURIComponent(b.dataset.du),{method:'DELETE'});$('#umsg').textContent=r.ok?'User removed.':r.msg;users();auditLog()})}
+$('#uadd').onclick=async()=>{const r=await post('/api/users',{username:$('#nu').value,password:$('#np').value,role:$('#nr').value});$('#umsg').className='msg '+(r.ok?'sent':'fail');$('#umsg').textContent=r.msg;if(r.ok){$('#nu').value='';$('#np').value='';users();auditLog()}};
+$('#cpw').onclick=async()=>{const r=await post('/api/password',{old:$('#op').value,new:$('#np2').value});$('#pmsg').className='msg '+(r.ok?'sent':'fail');$('#pmsg').textContent=r.msg;if(r.ok){$('#op').value='';$('#np2').value=''}};
+async function auditLog(){const a=await j('/api/audit');$('#al').innerHTML=a.length?a.map(x=>'<tr><td style="white-space:nowrap">'+esc(x.iso.replace('T',' '))+'</td><td>'+esc(x.user)+'</td><td>'+esc(x.action)+'</td></tr>').join(''):'<tr><td colspan="3" class="hint">Nothing yet.</td></tr>'}
+
+(async()=>{await poll();await load();events();setInterval(poll,1000);setInterval(()=>{events();if($('#ctl').classList.contains('on'))report()},4000)})();
+window.addEventListener('resize',()=>{lineChart();report()});
+</script></body></html>

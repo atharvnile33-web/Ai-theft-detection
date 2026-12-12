@@ -1,0 +1,14 @@
+# Retail Theft Detection System
+# Python 3.11 or 3.12 is recommended.
+flask
+waitress
+numpy
+opencv-python
+ultralytics
+lapx
+imageio-ffmpeg
+Pillow
+
+# Optional: only needed if you add your own trained models
+# (model/lstm.h5, model/cnn_lstm.h5 or model/model.h5)
+# tensorflow

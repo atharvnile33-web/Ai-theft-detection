@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - Retail Theft Detection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#222b33;background:#f1f2f4;min-height:100vh;display:flex;flex-direction:column}
+header{background:#2f3e4e;color:#fff;display:flex;align-items:center;padding:0 24px;height:52px}
+header b{font-size:17px;font-weight:600;margin-right:6px}header span{color:#aab5c1;font-size:13px}
+main{flex:1;display:grid;place-items:center;padding:24px 16px}
+.box{background:#fff;border:1px solid #d6d9de;border-radius:4px;padding:22px 24px;width:min(380px,100%)}
+h1{font-size:17px;font-weight:600;margin:0 0 4px}
+p.hint{color:#667380;font-size:13px;margin:0 0 6px}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input{width:100%;padding:9px 10px;border:1px solid #b9bfc7;border-radius:3px;font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #3d5a78;outline-offset:2px}
+button{margin-top:18px;width:100%;background:#3d5a78;color:#fff;border:1px solid #3d5a78;border-radius:3px;padding:9px 18px;font:inherit;cursor:pointer}
+button:hover{background:#34506b}button:disabled{opacity:.6}
+#msg{margin-top:12px;font-size:13px;color:#a2403d;min-height:18px}
+footer{text-align:center;padding:6px;font-size:12px;color:#8a949f;background:#e6e8eb;border-top:1px solid #cfd3d8}
+</style></head><body>
+<header><b>Retail Theft Detection</b><span>Surveillance console</span></header>
+<main><form class="box" id="f">
+<h1 id="t">Sign in</h1><p class="hint" id="h">Enter your user name and password.</p>
+<label for="u">User name</label><input id="u" autocomplete="username" required>
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+<div id="cw" style="display:none"><label for="p2">Repeat password</label><input id="p2" type="password" autocomplete="new-password"></div>
+<button id="b">Sign in</button><div id="msg" role="alert"></div>
+</form></main>
+<footer>Atharv</footer>
+<script>
+const $=s=>document.querySelector(s);let setup=false;
+fetch('/api/auth').then(r=>r.json()).then(a=>{if(a.user){location.href='/';return}setup=a.setup;
+if(setup){$('#t').textContent='Create the owner account';$('#h').textContent='First start: this account can change every setting and add staff accounts. Use at least 6 characters for the password.';$('#cw').style.display='block';$('#b').textContent='Create account';$('#p').autocomplete='new-password'}
+$('#u').focus()});
+$('#f').onsubmit=async e=>{e.preventDefault();$('#msg').textContent='';
+if(setup&&$('#p').value!==$('#p2').value){$('#msg').textContent='The two passwords are not the same.';return}
+$('#b').disabled=true;
+try{const r=await fetch(setup?'/api/setup':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#u').value,password:$('#p').value})});const j=await r.json();
+if(j.ok)location.href='/';else $('#msg').textContent=j.msg||'Could not sign in.'}catch(x){$('#msg').textContent='Cannot reach the app. Is it still running?'}
+$('#b').disabled=false};
+</script></body></html>
